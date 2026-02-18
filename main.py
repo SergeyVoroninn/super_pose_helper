@@ -4,7 +4,7 @@
 
 import cv2
 import numpy as np
-from logic.logic_maker import pose_decide
+from logic.logic_maker import OliverGirard
 import torch
 
 # Проверка доступности и объявление логики
@@ -14,7 +14,7 @@ cameras = []
 ## Загрузка камер
 for i in range(num_cameras): 
     cap = cv2.VideoCapture(i)
-    if not cameras[i].isOpened():
+    if not cap.isOpened():
         print("Ошибка: Камера не обнаружена или занята")
     else:
         print("Камера успешно подключена!")
@@ -22,10 +22,10 @@ for i in range(num_cameras):
 
 cam_av = len(cameras)
 
-model = torch.load('nn/model.pth')
+model = 'model' #torch.load('nn/model.pth')
 
 # Объявление функции логики
-logic = pose_decide()
+logic = OliverGirard()
 
 
 ## Запуск основного цикла
@@ -36,17 +36,14 @@ while True:
     cam_frames = []
     
     # Вывод изображений пользователю
-    for cam in range(cam_av):
-        cam_ret[cam],cam_frames[cam] = cameras[cam].read()
-        if cam_ret[cam]:
-            cv2.imshow(f'Camera {cam}', cam_frames[cam])
-    
+    for i, cam in enumerate(cameras):
+        ret, frame = cam.read()
+        if ret:
+            cv2.imshow(f'Cam {i}', frame)
+        
 
     # Вывод логики
-    
-
-
-
+    verdict = logic.pose_decide()
 
     # Завершение по кнопке
     if action == ord('q') or action == ord('й'):
